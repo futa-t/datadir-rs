@@ -1,0 +1,10 @@
+[package]
+name = "datadir"
+version = "0.1.0"
+edition = "2024"
+authors = ["futa-t"]
+repository = "https://github.com/futa-t/datadir-rs"
+license = "BSD 3-Clause"
+readme = "README.md"
+
+[dependencies]
