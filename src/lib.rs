@@ -33,50 +33,44 @@ impl AsRef<Path> for DataDir {
 }
 
 impl DataDir {
-    /// 指定したパスをデータディレクトリとして使用します
+    /// 指定したパスを使います
     ///
     /// # Panics
     ///
     /// * 与えられたパスがディレクトリじゃない場合
-    /// * ディレクトリの作成に失敗した場合
     pub fn new(data_dir: impl AsRef<Path>) -> Self {
         let data_dir = data_dir.as_ref().to_path_buf();
         if !data_dir.is_dir() {
             panic!("data_dir must be directory")
         }
-        create_dir_all(&data_dir).unwrap();
         Self(data_dir)
     }
 
-    /// 実行ファイルの隣に`data/`を作成します
+    /// 実行ファイルの隣の`data/`を使います
     ///
     /// # Panics
     ///
     /// * 現在の実行ファイルのパスの取得に失敗した場合
     /// * 実行ファイルのディレクトリの取得に失敗した場合
-    /// * ディレクトリの作成に失敗した場合
     pub fn from_exe() -> Self {
         let exe = std::env::current_exe().unwrap();
         let exe_dir = exe.parent().unwrap();
         let data_dir = exe_dir.join("data");
-        create_dir_all(&data_dir).unwrap();
         Self(data_dir)
     }
 
-    /// 現在の作業ディレクトリに`data/`を作成します
+    /// 現在の作業ディレクトリの`data/`を使います
     ///
     /// # Panics
     ///
     /// * 現在の作業ディレクトリの取得に失敗した場合
-    /// * ディレクトリの作成に失敗した場合
     pub fn from_workdir() -> Self {
         let work_dir = std::env::current_dir().unwrap();
         let data_dir = work_dir.join("data");
-        create_dir_all(&data_dir).unwrap();
         Self(data_dir)
     }
 
-    /// `~/.local/share/<name>`を作成します
+    /// `~/.local/share/<name>`を使います
     ///
     /// # Arguments
     /// * `name` - アプリケーション固有名
@@ -84,12 +78,20 @@ impl DataDir {
     /// /// # Panics
     ///
     /// * ホームディレクトリの取得に失敗した場合
-    /// * ディレクトリの作成に失敗した場合
     pub fn from_local_share(name: &str) -> Self {
         let home = std::env::home_dir().expect("failed get home directory");
         let data_dir = home.join(".local").join("share").join(name);
-        create_dir_all(&data_dir).unwrap();
         Self(data_dir)
+    }
+
+    /// ディレクトリを作成します
+    ///
+    /// /// # Panics
+    ///
+    /// * ディレクトリの作成に失敗した場合
+    pub fn create(self) -> Self {
+        create_dir_all(&self).unwrap();
+        self
     }
 }
 
